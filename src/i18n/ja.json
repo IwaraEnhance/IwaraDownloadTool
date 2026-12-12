@@ -86,6 +86,7 @@
     "checkDownloadLink": "サードパーティクラウドストレージのダウンロードリンクをチェック",
     "checkPriority": "ダウンロード画質チェック",
     "autoDownloadMetadata": "動画メタデータを自動ダウンロード",
+    "usePageFetchForVideoInfo": "ページネイティブのfetchを強制使用する（スクレイピング対策がトリガーされた場合のみ使用）",
     "filterLikedVideos": "タイムライン上のいいね済み動画をフィルタリング",
     "videoMetadata": "動画メタデータ",
     "autoInjectCheckbox": "選択ボックスを自動注入",
