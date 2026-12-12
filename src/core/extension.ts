@@ -35,6 +35,7 @@ function gmFetch(url: string, init: RequestInit): Promise<Response> {
  * 通用增强版 fetch，支持跨域请求与自动重试。
  *
  * - 同源请求走原生 fetch，跨域自动切换 GM_xmlhttpRequest
+ * - usePageFetch 为 true 时强制使用页面原生 fetch（跨域仍受浏览器 CORS 限制）
  * - 可选自动重试，可配置成功/失败状态码
  *
  * @param retryOptions.force - 强制使用 GM_xmlhttpRequest
@@ -48,6 +49,8 @@ function gmFetch(url: string, init: RequestInit): Promise<Response> {
  */
 export interface FetchRetryOptions {
     force?: boolean
+    /** 使用页面原生 fetch 而非 GM 请求；跨域时仍必须满足浏览器 CORS 策略。 */
+    usePageFetch?: boolean
     retry?: boolean
     maxRetries?: number
     retryDelay?: number
@@ -62,10 +65,10 @@ export const unlimitedFetch = async (
     init: RequestInit = {},
     retryOptions?: FetchRetryOptions
 ): Promise<Response> => {
-    const { force = false, retry = false, maxRetries = 3, retryDelay = 3000, successStatus = [200, 201], failStatus = [403, 404], onRetry, onFail } = retryOptions ?? {}
+    const { force = false, usePageFetch = false, retry = false, maxRetries = 3, retryDelay = 3000, successStatus = [200, 201], failStatus = [403, 404], onRetry, onFail } = retryOptions ?? {}
 
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-    const useGM = force || new URL(url).hostname !== unsafeWindow.location.hostname
+    const useGM = !usePageFetch && (force || new URL(url).hostname !== unsafeWindow.location.hostname)
     const execFetch = () => (useGM ? gmFetch(url, init) : originalFetch(input, init))
 
     // 未启用重试：一次请求直接返回

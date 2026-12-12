@@ -10,23 +10,43 @@ import { getAuth, refreshToken } from './auth'
 const log = createLogger('Video')
 import { apiUrl } from '../context/site'
 
-async function getCommentData(id: string, commentID?: string, page: number = 0): Promise<Iwara.IPage<Iwara.Comment>> {
+/** 保留 GM 请求的完整认证头，仅在网页 fetch 模式下适配浏览器 CORS 限制。 */
+async function getVideoInfoHeaders(usePageFetch: boolean): Promise<HeadersInit> {
+    const headers = await getAuth()
+    if (!usePageFetch) return headers
+
+    const pageHeaders = new Headers(headers)
+    // API 的 CORS 预检不允许此自定义头；仅网页请求移除，GM 请求仍保留。
+    pageHeaders.delete('Cooike')
+    return pageHeaders
+}
+
+/** 评论分页和嵌套回复沿用视频详情的传输方式，避免同一解析流程混用请求上下文。 */
+async function getCommentData(id: string, usePageFetch: boolean, commentID?: string, page: number = 0): Promise<Iwara.IPage<Iwara.Comment>> {
     const query = new URLSearchParams({ page: String(page) })
     if (!isNullOrUndefined(commentID) && !commentID.isEmpty()) query.set('parent', commentID)
-    return (await (await unlimitedFetch(apiUrl(`/video/${id}/comments`, query), { headers: await getAuth() })).json()) as Iwara.IPage<Iwara.Comment>
+    return (
+        await (
+            await unlimitedFetch(
+                apiUrl(`/video/${id}/comments`, query),
+                { headers: await getVideoInfoHeaders(usePageFetch) },
+                { usePageFetch }
+            )
+        ).json()
+    ) as Iwara.IPage<Iwara.Comment>
 }
-async function getCommentDatas(id: string, commentID?: string): Promise<Iwara.Comment[]> {
+async function getCommentDatas(id: string, usePageFetch: boolean, commentID?: string): Promise<Iwara.Comment[]> {
     let comments: Iwara.Comment[] = []
-    let base = await getCommentData(id, commentID)
+    let base = await getCommentData(id, usePageFetch, commentID)
     comments.push(...base.results)
     for (let page = 1; page < Math.ceil(base.count / base.limit); page++) {
-        comments.push(...(await getCommentData(id, commentID, page)).results)
+        comments.push(...(await getCommentData(id, usePageFetch, commentID, page)).results)
     }
     let replies: Iwara.Comment[] = []
     for (let index = 0; index < comments.length; index++) {
         const comment = comments[index]
         if (comment.numReplies > 0) {
-            replies.push(...(await getCommentDatas(id, comment.id)))
+            replies.push(...(await getCommentDatas(id, usePageFetch, comment.id)))
         }
     }
     comments.push(...replies)
@@ -37,6 +57,8 @@ export async function parseVideoInfo(info: VideoInfo): Promise<FullVideoInfo | P
     let ID: string = info.ID
     let Type: VideoInfoType = info.Type
     let RAW: Iwara.Video | undefined = info.RAW
+    // 详情、分页和递归回复请求使用同一传输模式。
+    const usePageFetch = config.usePageFetchForVideoInfo
     try {
         switch (info.Type) {
             case 'cache':
@@ -53,9 +75,10 @@ export async function parseVideoInfo(info: VideoInfo): Promise<FullVideoInfo | P
                     await unlimitedFetch(
                         apiUrl(`/video/${info.ID}`),
                         {
-                            headers: await getAuth()
+                            headers: await getVideoInfoHeaders(usePageFetch)
                         },
                         {
+                            usePageFetch,
                             retry: true,
                             maxRetries: 3,
                             failStatus: [403, 404],
@@ -195,7 +218,7 @@ export async function parseVideoInfo(info: VideoInfo): Promise<FullVideoInfo | P
                 DownloadUrl = decodeURIComponent(`https:${Source}`)
 
                 log.debug('try parse all comment')
-                Comments = JSON.stringify(await getCommentDatas(ID)).normalize('NFKC')
+                Comments = JSON.stringify(await getCommentDatas(ID, usePageFetch)).normalize('NFKC')
 
                 return {
                     Type,

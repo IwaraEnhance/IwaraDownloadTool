@@ -48,6 +48,8 @@ const CONFIG_FIELDS: ConfigField[] = [
     { name: 'checkPriority', type: 'switch', tabs: ['general'], group: 'download', rerender: true },
     { name: 'checkDownloadLink', type: 'switch', tabs: ['general'], group: 'download' },
     { name: 'autoDownloadMetadata', type: 'switch', tabs: ['general'], group: 'download' },
+    // 网页请求受 CORS 策略限制，因此作为显式选项，不默认替换 GM 请求。
+    { name: 'usePageFetchForVideoInfo', type: 'switch', tabs: ['general'], group: 'download' },
     { name: 'autoCopySaveFileName', type: 'switch', tabs: ['general'], group: 'download' },
     // 常规页：选择与关注
     { name: 'autoInjectCheckbox', type: 'switch', tabs: ['general'], group: 'selection' },

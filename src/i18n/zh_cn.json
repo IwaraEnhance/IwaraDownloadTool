@@ -86,6 +86,7 @@
     "checkDownloadLink": "第三方网盘下载地址检查",
     "checkPriority": "下载画质检查",
     "autoDownloadMetadata": "自动下载视频元数据",
+    "usePageFetchForVideoInfo": "强制使用页面原生fetch（仅触发反爬虫时使用）",
     "filterLikedVideos": "过滤时间线上的已喜欢视频",
     "videoMetadata": "视频元数据",
     "autoInjectCheckbox": "自动注入选择框",

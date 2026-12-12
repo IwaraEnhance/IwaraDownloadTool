@@ -86,6 +86,7 @@
     "checkDownloadLink": "Check third-party cloud storage download links",
     "checkPriority": "Check download quality",
     "autoDownloadMetadata": "Auto-download metadata",
+    "usePageFetchForVideoInfo": "Force use of native page fetch(used only when anti-scraping is triggered)",
     "filterLikedVideos": "Filter liked videos on timeline",
     "videoMetadata": "Video Metadata",
     "autoInjectCheckbox": "Automatically inject selection box",
