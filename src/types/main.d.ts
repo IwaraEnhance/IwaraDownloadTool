@@ -111,6 +111,7 @@ declare interface ImportConfig {
     autoInjectCheckbox: boolean
     checkDownloadLink: boolean
     filterLikedVideos: boolean
+    usePageFetchForVideoInfo: boolean
     checkPriority: boolean
     addUnlistedAndPrivate: boolean
     filterUnlistedAndPrivate: boolean

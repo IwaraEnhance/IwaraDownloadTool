@@ -18,6 +18,8 @@ const DEFAULT_CONFIG: ImportConfig = {
     autoInjectCheckbox: true,
     checkDownloadLink: false,
     filterLikedVideos: false,
+    // 默认保留原有 GM 请求方式；网页 fetch 是否可用取决于 API 的 CORS 策略。
+    usePageFetchForVideoInfo: false,
     checkPriority: true,
     addUnlistedAndPrivate: false,
     filterUnlistedAndPrivate: false,
@@ -80,6 +82,7 @@ export class Config {
     autoInjectCheckbox: boolean = DEFAULT_CONFIG.autoInjectCheckbox
     autoCopySaveFileName: boolean = DEFAULT_CONFIG.autoCopySaveFileName
     filterLikedVideos: boolean = DEFAULT_CONFIG.filterLikedVideos
+    usePageFetchForVideoInfo: boolean = DEFAULT_CONFIG.usePageFetchForVideoInfo
     checkDownloadLink: boolean = DEFAULT_CONFIG.checkDownloadLink
     checkPriority: boolean = DEFAULT_CONFIG.checkPriority
     downloadPriority: string = DEFAULT_CONFIG.downloadPriority

@@ -10,6 +10,7 @@ configTestGroup.add(
         this.assertEqual(c.downloadPriority, 'Source')
         this.assertEqual(c.autoInjectCheckbox, true)
         this.assertEqual(c.checkPriority, true)
+        this.assertEqual(c.usePageFetchForVideoInfo, false)
         this.assertEqual(c.downloadType, 3) // Others
         this.assertEqual(c.downloadPath, '/Iwara/%#AUTHOR#%/%#TITLE#%[%#ID#%].mp4')
         this.assertEqual(c.aria2Path, 'http://127.0.0.1:6800/jsonrpc')
@@ -72,9 +73,11 @@ configTestGroup.add(
         }
         c.downloadPriority = '540'
         c.enableWidescreen = true
-        this.assertEqual(JSON.stringify(changed), JSON.stringify(['downloadPriority', 'enableWidescreen']))
+        c.usePageFetchForVideoInfo = true
+        this.assertEqual(JSON.stringify(changed), JSON.stringify(['downloadPriority', 'enableWidescreen', 'usePageFetchForVideoInfo']))
         GM_deleteValue('downloadPriority')
         GM_deleteValue('enableWidescreen')
+        GM_deleteValue('usePageFetchForVideoInfo')
     })
 )
 
